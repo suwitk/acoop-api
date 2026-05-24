@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS auth.user_sessions;
+DROP TABLE IF EXISTS master.users;
+DROP SCHEMA IF EXISTS auth;
+DROP SCHEMA IF EXISTS master;

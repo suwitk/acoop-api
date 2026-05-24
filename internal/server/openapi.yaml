@@ -1,0 +1,686 @@
+openapi: 3.1.0
+info:
+  title: ACoop API
+  version: 0.1.0
+  description: API documentation for ACoop.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      operationId: getHealth
+      tags:
+        - System
+      responses:
+        "200":
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      operationId: login
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            examples:
+              username:
+                summary: Login with username
+                value:
+                  username: noom
+                  password: <user-login-password>
+              email:
+                summary: Login with email
+                value:
+                  email: noom@gmail.com
+                  password: <user-login-password>
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Invalid request body or missing credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many login attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Token creation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/users:
+    get:
+      summary: List users
+      operationId: listUsers
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AppUser"
+    post:
+      summary: Create user
+      operationId: createUser
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserWriteRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppUser"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/users/{id}:
+    get:
+      summary: Get user
+      operationId: getUser
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      responses:
+        "200":
+          description: User detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppUser"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: Update user
+      operationId: updateUser
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserWriteRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppUser"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Delete user
+      operationId: deleteUser
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UserID"
+      responses:
+        "204":
+          description: User deleted
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/menus:
+    get:
+      summary: List menus
+      description: Menu data is maintained in the database; this API only exposes it for permission selection.
+      operationId: listMenus
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Menus list
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Menu"
+  /api/v1/roles:
+    get:
+      summary: List roles
+      operationId: listRoles
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Roles list
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Role"
+    post:
+      summary: Create role
+      operationId: createRole
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleWriteRequest"
+      responses:
+        "201":
+          description: Role created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/roles/{id}:
+    get:
+      summary: Get role
+      operationId: getRole
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+      responses:
+        "200":
+          description: Role detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+        "404":
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: Update role
+      operationId: updateRole
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleWriteRequest"
+      responses:
+        "200":
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Delete role
+      operationId: deleteRole
+      tags:
+        - Roles
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RoleID"
+      responses:
+        "204":
+          description: Role deleted
+        "404":
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    UserID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      example: "1"
+    RoleID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      example: "1"
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: noom
+        role_name:
+          type: string
+          example: admin
+        email:
+          type: string
+          format: email
+          example: noom@gmail.com
+        password:
+          type: string
+          format: password
+          example: <user-login-password>
+      required:
+        - password
+      anyOf:
+        - required:
+            - username
+        - required:
+            - email
+    LoginResponse:
+      type: object
+      required:
+        - token
+        - token_type
+        - expires_at
+        - user
+      properties:
+        token:
+          type: string
+          example: kHf5z8H8aU_XQpV4AJp4gS_KWzT5W4jRHRqDlHIYkDg
+        token_type:
+          type: string
+          example: Bearer
+        expires_at:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/User"
+    User:
+      type: object
+      required:
+        - id
+        - username
+      properties:
+        id:
+          type: string
+          example: "1"
+        username:
+          type: string
+          example: noom
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: invalid_credentials
+        message:
+          type: string
+          example: username/email or password is incorrect
+    UserWriteRequest:
+      type: object
+      required:
+        - first_name
+        - last_name
+        - username
+        - email
+        - phone_number
+        - role_name
+      properties:
+        first_name:
+          type: string
+          example: วราภรณ์
+        last_name:
+          type: string
+          example: จันทร์ดี
+        username:
+          type: string
+          example: waraporn.c
+        email:
+          type: string
+          format: email
+          example: waraporn.c@example.com
+        phone_number:
+          type: string
+          example: 087-901-2345
+        mobile_phone_number:
+          type: string
+          example: 087-901-2345
+        role_name:
+          type: string
+          example: เจ้าหน้าที่เอกสาร
+        position_name:
+          type: string
+          example: เจ้าหน้าที่เอกสาร
+        profile_image_url:
+          type: string
+          example: https://example.com/avatar.png
+        password:
+          type: string
+          format: password
+          example: secret123
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - locked
+          example: active
+        is_active:
+          type: boolean
+          example: true
+    AppUser:
+      allOf:
+        - $ref: "#/components/schemas/UserWriteRequest"
+        - type: object
+          required:
+            - id
+            - created_at
+            - updated_at
+          properties:
+            id:
+              type: string
+              example: "1"
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+            created_by:
+              type: string
+              example: "2"
+            updated_by:
+              type: string
+              example: "2"
+            deleted_by:
+              type: string
+              example: ""
+    Menu:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - menu_type
+        - is_active
+      properties:
+        id:
+          type: string
+          example: "1"
+        parent_id:
+          type: string
+          example: ""
+        code:
+          type: string
+          example: finance
+        name:
+          type: string
+          example: การเงิน
+        path:
+          type: string
+          example: /finance
+        icon:
+          type: string
+          example: wallet
+        menu_type:
+          type: string
+          enum:
+            - menu
+            - group
+            - permission
+          example: menu
+        permission_key:
+          type: string
+          example: finance.view
+        sort_order:
+          type: integer
+          example: 10
+        is_active:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RolePermissionWrite:
+      type: object
+      required:
+        - menu_id
+      properties:
+        menu_id:
+          type: string
+          example: "1"
+        can_view:
+          type: boolean
+          example: true
+        can_create:
+          type: boolean
+          example: false
+        can_update:
+          type: boolean
+          example: false
+        can_delete:
+          type: boolean
+          example: false
+        can_export:
+          type: boolean
+          example: false
+        can_approve:
+          type: boolean
+          example: false
+    RolePermission:
+      allOf:
+        - $ref: "#/components/schemas/RolePermissionWrite"
+        - type: object
+          properties:
+            menu_code:
+              type: string
+              example: finance
+            menu_name:
+              type: string
+              example: การเงิน
+    RoleWriteRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: เจ้าหน้าที่การเงิน
+        description:
+          type: string
+          example: ผู้ปฏิบัติงานด้านการเงิน รับ-จ่ายเงิน และจัดการบัญชี
+        color:
+          type: string
+          example: "#3b82f6"
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          example: active
+        is_active:
+          type: boolean
+          example: true
+        menu_ids:
+          type: array
+          description: Shortcut for granting can_view=true to menus.
+          items:
+            type: string
+          example:
+            - "1"
+            - "2"
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RolePermissionWrite"
+    Role:
+      allOf:
+        - $ref: "#/components/schemas/RoleWriteRequest"
+        - type: object
+          required:
+            - id
+            - permissions
+            - created_at
+            - updated_at
+          properties:
+            id:
+              type: string
+              example: "1"
+            user_count:
+              type: integer
+              example: 2
+            permissions:
+              type: array
+              items:
+                $ref: "#/components/schemas/RolePermission"
+            created_by:
+              type: string
+              example: "2"
+            updated_by:
+              type: string
+              example: "2"
+            deleted_by:
+              type: string
+              example: ""
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
